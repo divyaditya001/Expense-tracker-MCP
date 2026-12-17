@@ -18,7 +18,6 @@ async def lifespan(app: FastAPI):
         yield
 
 app = FastAPI(title="Expense Manager", lifespan=lifespan)
-app.mount("/mcp", mcp_app)
 
 # Creates the table if it does not exist (fine for learning; use Alembic in real projects)
 Base.metadata.create_all(bind=engine)
@@ -66,3 +65,5 @@ def update(expense_id: int, data: schemas.ExpenseUpdate, db: Session = Depends(g
 def delete(expense_id: int, db: Session = Depends(get_db)):
     if not crud.delete_expense(db, expense_id):
         raise HTTPException(404, "Expense not found")
+
+app.mount("/mcp", mcp_app)
