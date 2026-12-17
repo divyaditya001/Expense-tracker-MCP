@@ -17,7 +17,7 @@ from app.database import Base, SessionLocal, engine
 
 Base.metadata.create_all(bind=engine)
 
-mcp = FastMCP(
+mcp = MCPServer(
     "ExpenseManager",
     stateless_http=True,
     # Allow Render's hostname (you can replace "*" with your exact .onrender.com domain later)
