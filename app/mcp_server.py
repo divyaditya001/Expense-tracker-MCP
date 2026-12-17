@@ -8,7 +8,7 @@ IMPORTANT: this runs over stdio, so never use print() here - stdout is the proto
 from datetime import date
 
 from mcp.server.mcpserver import MCPServer
-from mcp.server.fastmcp import FastMCP
+
 from mcp.server.transport_security import TransportSecuritySettings
 
 from app import crud, schemas
