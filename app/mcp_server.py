@@ -8,6 +8,8 @@ IMPORTANT: this runs over stdio, so never use print() here - stdout is the proto
 from datetime import date
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
 from app import crud, schemas
 from app.categories import Category
@@ -15,7 +17,14 @@ from app.database import Base, SessionLocal, engine
 
 Base.metadata.create_all(bind=engine)
 
-mcp = MCPServer("Expense Manager")
+mcp = FastMCP(
+    "ExpenseManager",
+    stateless_http=True,
+    # Allow Render's hostname (you can replace "*" with your exact .onrender.com domain later)
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=False
+    ),
+)
 
 
 def _to_dict(e) -> dict:
@@ -94,4 +103,4 @@ def monthly_review() -> str:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    mcp.run()

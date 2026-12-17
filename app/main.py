@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from app.mcp_server import mcp
 
 # MCP server -> Streamable HTTP ASGI app (path "/" because we mount under /mcp)
-mcp_app = mcp.streamable_http_app(streamable_http_path="/")
+mcp_app = mcp.streamable_http_app()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -18,8 +18,6 @@ async def lifespan(app: FastAPI):
         yield
 
 app = FastAPI(title="Expense Manager", lifespan=lifespan)
-
-app.mount("/mcp", mcp_app)
 
 # Creates the table if it does not exist (fine for learning; use Alembic in real projects)
 Base.metadata.create_all(bind=engine)
@@ -65,3 +63,4 @@ def delete(expense_id: int, db: Session = Depends(get_db)):
     if not crud.delete_expense(db, expense_id):
         raise HTTPException(404, "Expense not found")
 
+app.mount("/", mcp_app)
