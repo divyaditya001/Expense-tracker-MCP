@@ -5,6 +5,21 @@ from app import crud, models, schemas
 from app.categories import Category
 from app.database import Base, engine, get_db
 
+
+from contextlib import asynccontextmanager
+from app.mcp_server import mcp
+
+# MCP server -> Streamable HTTP ASGI app (path "/" because we mount under /mcp)
+mcp_app = mcp.streamable_http_app(streamable_http_path="/")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with mcp.session_manager.run():   # MCP needs this running
+        yield
+
+app = FastAPI(title="Expense Manager", lifespan=lifespan)
+app.mount("/mcp", mcp_app)
+
 # Creates the table if it does not exist (fine for learning; use Alembic in real projects)
 Base.metadata.create_all(bind=engine)
 
