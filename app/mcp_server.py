@@ -9,23 +9,14 @@ from datetime import date
 
 from mcp.server.mcpserver import MCPServer
 
-from mcp.server.transport_security import TransportSecuritySettings
-
 from app import crud, schemas
 from app.categories import Category
 from app.database import Base, SessionLocal, engine
 
 Base.metadata.create_all(bind=engine)
 
-mcp = MCPServer(
-    "ExpenseManager",
-    stateless_http=True,
-    # Allow Render's hostname (you can replace "*" with your exact .onrender.com domain later)
-    transport_security=TransportSecuritySettings(
-        enable_dns_rebinding_protection=False
-    ),
-)
 
+mcp = MCPServer("ExpenseManager")
 
 def _to_dict(e) -> dict:
     return schemas.ExpenseOut.model_validate(e).model_dump(mode="json")

@@ -5,12 +5,17 @@ from app import crud, models, schemas
 from app.categories import Category
 from app.database import Base, engine, get_db
 
-
+from mcp.server.transport_security import TransportSecuritySettings
 from contextlib import asynccontextmanager
 from app.mcp_server import mcp
 
 # MCP server -> Streamable HTTP ASGI app (path "/" because we mount under /mcp)
-mcp_app = mcp.streamable_http_app()
+mcp_app = mcp.streamable_http_app(
+    stateless_http=True,
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=False
+    ),
+)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
